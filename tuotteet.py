@@ -59,3 +59,12 @@ KAAD_PERUSSETTI = ["L0,4", "V0,4", "V0,8", "V1,0", "L3,0", "X1,0"]
 
 # Oletuksena valitut voiteet
 OLETUSVOITEET = ["RCX_MUSTA", "RCX_SININEN", "RCX_PINKKI"]
+
+# Pohjavoiteet (kuumavoide, silitetään harvemmin – usealle hiihtokerralle)
+# Hard Black: kovempi, kylmälle/kuivalle ja kuluttavalle lumelle.
+# White: kestävä yleispohja, nollakelit ja vaihtelevat kelit.
+POHJAVOITEET = {
+    "SISU_HB": "Rex NF SISU Hard Black (pohja)",
+    "SISU_W": "Rex NF SISU White (pohja)",
+}
+OLETUSPOHJAT = ["SISU_HB", "SISU_W"]

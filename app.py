@@ -11,8 +11,9 @@ from streamlit_js_eval import get_geolocation
 import ennuste as fmi
 import fmi_havainnot as ilh
 import wu
-from logiikka import Saa, suosittele, tiivista_tunnit
-from tuotteet import KAAD_PERUSSETTI, KAAD_RULLAT, NESTELUISTOT, OLETUSVOITEET
+from logiikka import Saa, suosittele, tiivista_tunnit, valitse_pohja
+from tuotteet import (KAAD_PERUSSETTI, KAAD_RULLAT, NESTELUISTOT, OLETUSPOHJAT, OLETUSVOITEET,
+                      POHJAVOITEET)
 
 st.set_page_config(page_title="Luistosuositus", page_icon="⛷️", layout="centered")
 
@@ -39,6 +40,7 @@ def aikateksti(t: datetime) -> str:
 qp = st.query_params
 oletus_voiteet = qp.get("v", ",".join(OLETUSVOITEET)).split(",")
 oletus_rullat = qp.get("r", " ".join(KAAD_PERUSSETTI)).split(" ")
+oletus_pohjat = qp.get("p", ",".join(OLETUSPOHJAT)).split(",")
 
 with st.sidebar:
     st.header("Omat varusteet")
@@ -49,7 +51,12 @@ with st.sidebar:
     rullat = st.multiselect(
         "4KAAD-rullat", options=list(KAAD_RULLAT), default=[r for r in oletus_rullat if r in KAAD_RULLAT],
     )
+    pohjat = st.multiselect(
+        "Pohjavoiteet (kuumavoide)", options=list(POHJAVOITEET),
+        default=[p for p in oletus_pohjat if p in POHJAVOITEET], format_func=lambda i: POHJAVOITEET[i],
+    )
     qp["v"] = ",".join(voiteet)
+    qp["p"] = ",".join(pohjat)
     qp["r"] = " ".join(rullat)  # rullien nimissä on pilkku
     st.caption("Valinnat tallentuvat osoiteriville – tallenna sivu kirjanmerkiksi.")
     st.divider()
@@ -186,6 +193,13 @@ m3.metric("Lumi (arvio)", f"{s.lumen_lampo:+.1f} °C")
 st.markdown(f"**Lumi:** {s.lumityyppi} · ilma {s.kosteusluokka}  \n<small>{s.lumityyppi_selitys}</small>",
             unsafe_allow_html=True)
 
+pohjan_lammot = [e["lampo"] for e in ennusterivit] if ennusterivit else [saa.lampo]
+pohja = valitse_pohja(pohjan_lammot, s.lumityyppi, pohjat)
+if pohja:
+    st.subheader("Pohja")
+    st.success(f"**{POHJAVOITEET[pohja[0]]}**")
+    st.caption(pohja[1][:1].upper() + pohja[1][1:] + ". Silitetään harvemmin – usealle hiihtokerralle.")
+
 st.subheader("Luisto")
 if s.voide:
     st.success(f"**{s.voide['nimi']}**  ({s.voide['max']:+d}…{s.voide['min']:+d} °C)")
@@ -228,7 +242,9 @@ if ennusterivit:
 
 with st.expander("Työjärjestys"):
     st.markdown(
-        "1. Puhdista luistopinta (Rex Glide Cleaner) ja anna kuivua.\n"
+        "**Pohja (harvemmin):** silitä SISU-pohja, anna jäähtyä, kaavi ja harjaa (teräs/pronssi → nylon).\n\n"
+        "**Ennen hiihtoa:**\n\n"
+        "1. Puhdista luistopinta tarvittaessa (Rex Glide Cleaner) ja anna kuivua.\n"
         "2. Levitä nesteluisto ohueksi kerrokseksi, anna kuivua huoneenlämmössä (n. 10–15 min).\n"
         "3. Harjaa tai korkkaa, sitten nylonharja.\n"
         "4. Pintavoide samoin, jos käytössä.\n"

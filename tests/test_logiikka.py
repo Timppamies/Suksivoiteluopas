@@ -135,3 +135,17 @@ def test_v10_marka_vanha():
     ilman_v10 = [r for r in KAAD_PERUSSETTI if r != "V1,0"]
     z = suosittele(Saa(lampo=0.8, kosteus=95, max_48h=2, max_7vrk=3), RCX, ilman_v10)
     assert z.rulla == "X1,0"  # ilman V1,0:aa kuten ennen
+
+
+from logiikka import valitse_pohja  # noqa: E402
+
+POHJAT = ["SISU_HB", "SISU_W"]
+
+
+def test_pohja():
+    assert valitse_pohja([-8, -10, -6, -12], "vanha kuiva", POHJAT)[0] == "SISU_HB"
+    assert valitse_pohja([-2, 0, 1, -1], "vanha kuiva", POHJAT)[0] == "SISU_W"
+    assert valitse_pohja([-3, -4, -2], "jäätynyt", POHJAT)[0] == "SISU_HB"
+    p = valitse_pohja([-8, -10], "uusi", ["SISU_W"])
+    assert p[0] == "SISU_W" and "parempi olisi" in p[1]
+    assert valitse_pohja([-5], "uusi", []) is None
