@@ -1,0 +1,101 @@
+import sys
+from datetime import datetime, timedelta
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import wu  # noqa: E402
+from logiikka import Saa, suosittele  # noqa: E402
+from tuotteet import KAAD_PERUSSETTI  # noqa: E402
+
+NF = ["NF11", "NF21", "NF21G", "NF41"]
+KAIKKI_RULLAT = KAAD_PERUSSETTI + ["X2,0"]
+
+
+def s(**kw):
+    return suosittele(Saa(**kw), NF, KAIKKI_RULLAT)
+
+
+def test_uusi_lumi_pakkanen():
+    r = s(lampo=-5, kosteus=85, sade_48h=4, max_48h=-3, max_7vrk=-3)
+    assert r.lumityyppi == "uusi"
+    assert r.voide["id"] == "NF21G"
+    assert r.rulla in ("L0,7", "L0,5")
+
+
+def test_kylma_vanha():
+    r = s(lampo=-14, kosteus=70, sade_48h=0, max_48h=-10, max_7vrk=-8)
+    assert r.lumityyppi == "vanha kuiva"
+    assert r.voide["id"] == "NF41"
+    assert r.rulla in ("V0,5", "L0,5")
+
+
+def test_keskipakkanen_vanha():
+    r = s(lampo=-6, kosteus=75, max_48h=-4, max_7vrk=-3)
+    assert r.voide["id"] == "NF21"
+
+
+def test_marka():
+    r = s(lampo=2, kosteus=95, sade_48h=5, max_48h=3, max_7vrk=3)
+    assert r.lumityyppi.startswith("märkä")
+    assert r.voide["id"] == "NF11"
+    assert r.rulla in ("X1,0", "X2,0")
+
+
+def test_jaatynyt():
+    r = s(lampo=-4, kosteus=80, sade_48h=0, max_48h=-1, max_7vrk=3)
+    assert r.lumityyppi == "jäätynyt"
+    assert r.rulla.startswith("V")
+
+
+def test_pintavoide():
+    r = suosittele(Saa(lampo=-5, kosteus=80, max_7vrk=-3), NF + ["NFX21"], KAIKKI_RULLAT)
+    assert r.pintavoide["id"] == "NFX21"
+
+
+def test_ei_sopivaa():
+    r = suosittele(Saa(lampo=-18, kosteus=60), ["NF11"], [])
+    assert r.voide is None and r.rulla is None
+
+
+def test_sadekertyma():
+    t0 = datetime(2026, 12, 20, 12)
+    hist = []
+    for h in range(60, -1, -1):
+        aika = t0 - timedelta(hours=h)
+        hist.append({"aika": aika, "tmax": -2, "tmin": -3, "sade_kertyma": 0.0})
+    # sadetta 2 mm eilen klo 10-12 ja 1 mm tänään
+    for r in hist:
+        if r["aika"].date() == datetime(2026, 12, 19).date() and r["aika"].hour >= 12:
+            r["sade_kertyma"] = 2.0
+        if r["aika"].date() == t0.date() and r["aika"].hour >= 6:
+            r["sade_kertyma"] = 1.0
+    out = wu.tiivista(hist)
+    assert out["sade_48h"] == 3.0
+    assert out["max_7vrk"] == -2
+
+
+import ennuste as fmi  # noqa: E402
+
+XML = """<?xml version="1.0" encoding="UTF-8"?>
+<wfs:FeatureCollection xmlns:wfs="http://www.opengis.net/wfs/2.0" xmlns:BsWfs="http://xml.fmi.fi/schema/wfs/2.0">
+""" + "".join(
+    f"""<wfs:member><BsWfs:BsWfsElement><BsWfs:Time>2026-12-20T{h:02d}:00:00Z</BsWfs:Time>
+<BsWfs:ParameterName>{p}</BsWfs:ParameterName><BsWfs:ParameterValue>{v}</BsWfs:ParameterValue>
+</BsWfs:BsWfsElement></wfs:member>"""
+    for h in (10, 11, 12)
+    for p, v in (("Temperature", 1.0 if h == 11 else -3.0), ("Humidity", 90), ("Precipitation1h", 0.5))
+) + "</wfs:FeatureCollection>"
+
+
+def test_parsi_ennuste_ja_hetki():
+    rivit = fmi.parsi_ennuste(XML)
+    assert len(rivit) == 3
+    assert rivit[0]["aika"] == datetime(2026, 12, 20, 12)  # UTC 10 -> Helsinki 12
+    hav = [{"aika": datetime(2026, 12, 20, 11) - timedelta(hours=h), "sade": 0.0, "tmax": -5.0} for h in range(100, -1, -1)]
+    saa = fmi.saa_hetkelle(datetime(2026, 12, 20, 14), hav, rivit)
+    assert saa.lampo == -3.0
+    assert saa.sade_48h == 1.5
+    assert saa.max_7vrk == 1.0  # ennustettu suojahetki klo 13
+    from logiikka import suosittele as su
+    assert su(saa, NF, KAIKKI_RULLAT).lumityyppi in ("jäätynyt", "uusi")
