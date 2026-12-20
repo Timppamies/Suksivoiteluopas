@@ -127,10 +127,11 @@ def test_rcx_marka():
 
 
 def test_v10_marka_vanha():
-    rullat = KAAD_PERUSSETTI + ["V1,0"]
+    rullat = KAAD_PERUSSETTI
     x = suosittele(Saa(lampo=0.8, kosteus=95, sade_48h=0, max_48h=2, max_7vrk=3), RCX, rullat)
     assert x.lumityyppi == "märkä vanha" and x.rulla == "V1,0"
     y = suosittele(Saa(lampo=1, kosteus=95, sade_48h=4, max_48h=1, max_7vrk=1), RCX, rullat)
     assert y.rulla == "X1,0"  # märkä uusi lumi → ristihavu edelleen
-    z = suosittele(Saa(lampo=0.8, kosteus=95, max_48h=2, max_7vrk=3), RCX, KAAD_PERUSSETTI)
+    ilman_v10 = [r for r in KAAD_PERUSSETTI if r != "V1,0"]
+    z = suosittele(Saa(lampo=0.8, kosteus=95, max_48h=2, max_7vrk=3), RCX, ilman_v10)
     assert z.rulla == "X1,0"  # ilman V1,0:aa kuten ennen

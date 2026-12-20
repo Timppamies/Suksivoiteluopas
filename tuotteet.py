@@ -52,8 +52,9 @@ KAAD_RULLAT = {
     "X2,0": "Ristihavu 2,0 mm – erittäin märkä, sohjo tai vesi pinnalla (lisärulla)",
 }
 
-# Oma 4KAAD World Cup -setti: kaksi suoraa ja kolme havua. X2,0 on lisärulla.
-KAAD_PERUSSETTI = ["L0,5", "L0,7", "V0,5", "V0,7", "X1,0"]
+# Oma 4KAAD World Cup -setti: kaksi suoraa ja kolme havua (V0,5, V0,7, V1,0)
+# sekä X1,0-ristihavu. X2,0 on lisärulla.
+KAAD_PERUSSETTI = ["L0,5", "L0,7", "V0,5", "V0,7", "V1,0", "X1,0"]
 
 # Oletuksena valitut voiteet
 OLETUSVOITEET = ["RCX_MUSTA", "RCX_SININEN", "RCX_PINKKI"]
