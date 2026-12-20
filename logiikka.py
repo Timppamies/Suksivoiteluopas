@@ -80,6 +80,10 @@ def _pisteet(t: dict, temp: float, tyyppi: str, kost: str) -> float:
     tags = t["tags"]
     if tyyppi == "uusi" and "uusi" in tags:
         p += 4
+    if tyyppi == "märkä uusi" and "uusi" in tags:
+        p += 2
+    if "karkea" in tags:
+        p += {"märkä vanha": 3, "jäätynyt": 3}.get(tyyppi, 0)
     if tyyppi in ("jäätynyt", "vanha kuiva") and "kulutus" in tags:
         p += 2.5 if tyyppi == "jäätynyt" else 1
     if tyyppi in ("märkä uusi", "märkä vanha") and "kostea" in tags:
@@ -88,7 +92,7 @@ def _pisteet(t: dict, temp: float, tyyppi: str, kost: str) -> float:
         p += 1.5
     if temp <= -10 and "kulutus" in tags:
         p += 2
-    if t["sarja"] == "NF":
+    if t["sarja"] in ("NF", "RCX"):
         p += 0.5                                    # kilpasarja hieman ennen G/Originalia
     return p
 

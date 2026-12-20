@@ -9,7 +9,7 @@ import streamlit as st
 import ennuste as fmi
 import wu
 from logiikka import Saa, suosittele
-from tuotteet import KAAD_PERUSSETTI, KAAD_RULLAT, NESTELUISTOT
+from tuotteet import KAAD_PERUSSETTI, KAAD_RULLAT, NESTELUISTOT, OLETUSVOITEET
 
 st.set_page_config(page_title="Luistosuositus", page_icon="⛷️", layout="centered")
 
@@ -33,7 +33,7 @@ def aikateksti(t: datetime) -> str:
 
 # --- Omat varusteet muistetaan URL:ssa (lisää kirjanmerkiksi) ---
 qp = st.query_params
-oletus_voiteet = qp.get("v", "NF11,NF21,NF21G,NF41").split(",")
+oletus_voiteet = qp.get("v", ",".join(OLETUSVOITEET)).split(",")
 oletus_rullat = qp.get("r", " ".join(KAAD_PERUSSETTI)).split(" ")
 
 with st.sidebar:

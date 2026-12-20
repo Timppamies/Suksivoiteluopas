@@ -13,7 +13,12 @@ G-sarjan alueet on oletettu samoiksi kuin vastaavien NF-voiteiden – tarkista p
 #   "kostea"   = hyvä kostealla tai märällä lumella
 #   "kulutus"  = kulutusta kestävä, karkea/vanha/kylmä hankaava lumi (UHW)
 #   "pinta"    = pintavoide (top coat), käytetään pohjavoiteen päälle
+#   "karkea"   = karkea, likainen, tykki- tai hidas pakkaslumi ja vanha sohjo
 NESTELUISTOT = [
+    # --- RCX-sarja (Racing Service, PFOA-vapaa fluori) – oletusvoiteet ---
+    {"id": "RCX_MUSTA", "nimi": "Rex RCX Musta (uusi lumi)", "min": -10, "max": 5, "sarja": "RCX", "tags": ["uusi"]},
+    {"id": "RCX_SININEN", "nimi": "Rex RCX Sininen", "min": -12, "max": -2, "sarja": "RCX", "tags": []},
+    {"id": "RCX_PINKKI", "nimi": "Rex RCX Pinkki UHW", "min": -20, "max": 2, "sarja": "RCX", "tags": ["karkea", "kulutus"]},
     # --- NF-sarja (fluoriton kilpasarja) ---
     {"id": "NF11", "nimi": "Rex NF11 Keltainen", "min": -2, "max": 10, "sarja": "NF", "tags": ["kostea"]},
     {"id": "NF21", "nimi": "Rex NF21 Sininen", "min": -12, "max": -2, "sarja": "NF", "tags": []},
@@ -38,13 +43,16 @@ NESTELUISTOT = [
 # muiden rullien sijoittelu perustuu yleisiin rillausperiaatteisiin: hieno ja lineaarinen
 # kylmälle hienojakoiselle lumelle, V-kuvio karkealle/vanhalle lumelle, karkeampi märälle.
 KAAD_RULLAT = {
-    "L0,5": "Lineaarinen 0,5 mm – kylmä, hienojakoinen uusi lumi",
-    "V0,5": "V-kuvio 0,5 mm – kylmä tai viileä vanha, karkea tai tykkilumi",
-    "L0,7": "Lineaarinen 0,7 mm – keskilämpötilat, hieno–keskikarkea lumi",
-    "V0,7": "V-kuvio 0,7 mm – keskilämpötilat, vanha muuntunut tai jäätynyt lumi",
-    "X1,0": "X-ristikko 1,0 mm – märkä uusi tai vanha lumi, märkä lumisade",
-    "X2,0": "X-ristikko 2,0 mm – erittäin märkä, sohjo tai vesi pinnalla (lisärulla)",
+    "L0,5": "Suora 0,5 mm – kylmä, hienojakoinen uusi lumi",
+    "L0,7": "Suora 0,7 mm – keskilämpötilat, hieno–keskikarkea lumi",
+    "V0,5": "Havu 0,5 mm – kylmä tai viileä vanha, karkea tai tykkilumi",
+    "V0,7": "Havu 0,7 mm – keskilämpötilat, vanha muuntunut tai jäätynyt lumi",
+    "X1,0": "Ristihavu 1,0 mm – märkä uusi tai vanha lumi, märkä lumisade",
+    "X2,0": "Ristihavu 2,0 mm – erittäin märkä, sohjo tai vesi pinnalla (lisärulla)",
 }
 
-# Rullat, jotka tulevat World Cup -setin mukana. X2,0 on lisärulla.
-KAAD_PERUSSETTI = ["L0,5", "V0,5", "L0,7", "V0,7", "X1,0"]
+# Oma 4KAAD World Cup -setti: kaksi suoraa ja kolme havua. X2,0 on lisärulla.
+KAAD_PERUSSETTI = ["L0,5", "L0,7", "V0,5", "V0,7", "X1,0"]
+
+# Oletuksena valitut voiteet
+OLETUSVOITEET = ["RCX_MUSTA", "RCX_SININEN", "RCX_PINKKI"]

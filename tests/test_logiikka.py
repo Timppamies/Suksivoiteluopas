@@ -99,3 +99,28 @@ def test_parsi_ennuste_ja_hetki():
     assert saa.max_7vrk == 1.0  # ennustettu suojahetki klo 13
     from logiikka import suosittele as su
     assert su(saa, NF, KAIKKI_RULLAT).lumityyppi in ("jäätynyt", "uusi")
+
+
+RCX = ["RCX_MUSTA", "RCX_SININEN", "RCX_PINKKI"]
+
+
+def r(**kw):
+    return suosittele(Saa(**kw), RCX, KAAD_PERUSSETTI)
+
+
+def test_rcx_uusi():
+    assert r(lampo=-5, kosteus=85, sade_48h=4, max_48h=-3, max_7vrk=-3).voide["id"] == "RCX_MUSTA"
+
+
+def test_rcx_vanha_pakkanen():
+    assert r(lampo=-6, kosteus=75, max_48h=-4, max_7vrk=-3).voide["id"] == "RCX_SININEN"
+
+
+def test_rcx_jaatynyt_ja_kylma():
+    assert r(lampo=-4, kosteus=80, max_48h=-1, max_7vrk=3).voide["id"] == "RCX_PINKKI"
+    assert r(lampo=-15, kosteus=70, max_48h=-12, max_7vrk=-10).voide["id"] == "RCX_PINKKI"
+
+
+def test_rcx_marka():
+    assert r(lampo=2, kosteus=95, sade_48h=5, max_48h=3, max_7vrk=3).voide["id"] == "RCX_MUSTA"
+    assert r(lampo=1, kosteus=95, sade_48h=0, max_48h=3, max_7vrk=5).voide["id"] == "RCX_PINKKI"
