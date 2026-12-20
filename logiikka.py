@@ -114,9 +114,11 @@ def _pisteet(t: dict, temp: float, tyyppi: str, kost: str) -> float:
 def valitse_rulla(lumen_t: float, ilma_t: float, tyyppi: str, kost: str, omat_rullat: list[str]) -> tuple[str | None, str]:
     if tyyppi in ("märkä uusi", "märkä vanha"):
         if ilma_t >= 3 or (tyyppi == "märkä vanha" and ilma_t >= 2):
-            toive = ["X2,0", "X1,0"]
+            toive = ["X2,0", "X1,0", "V1,0"]
+        elif tyyppi == "märkä vanha":
+            toive = ["V1,0", "X1,0", "X2,0", "V0,7"]   # karkea märkä lumi → havu
         else:
-            toive = ["X1,0", "X2,0", "V0,7"]
+            toive = ["X1,0", "V1,0", "X2,0", "V0,7"]
     elif tyyppi == "jäätynyt":
         toive = ["V0,7", "V0,5"] if lumen_t > -8 else ["V0,5", "V0,7"]
     elif tyyppi == "uusi":

@@ -47,6 +47,7 @@ KAAD_RULLAT = {
     "L0,7": "Suora 0,7 mm – keskilämpötilat, hieno–keskikarkea lumi",
     "V0,5": "Havu 0,5 mm – kylmä tai viileä vanha, karkea tai tykkilumi",
     "V0,7": "Havu 0,7 mm – keskilämpötilat, vanha muuntunut tai jäätynyt lumi",
+    "V1,0": "Havu 1,0 mm – märkä ja karkea vanha lumi",
     "X1,0": "Ristihavu 1,0 mm – märkä uusi tai vanha lumi, märkä lumisade",
     "X2,0": "Ristihavu 2,0 mm – erittäin märkä, sohjo tai vesi pinnalla (lisärulla)",
 }
