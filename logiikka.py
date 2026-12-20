@@ -32,6 +32,20 @@ class Suositus:
     huomiot: list = field(default_factory=list)
 
 
+def tiivista_tunnit(tunnit: list[dict]) -> dict:
+    """[{aika, sade, tmax}] → 48 h sademäärä ja lämpömaksimit viimeisimmästä tunnista taaksepäin."""
+    if not tunnit:
+        return {"sade_48h": 0.0, "max_48h": None, "max_7vrk": None}
+    from datetime import timedelta
+    raja48 = tunnit[-1]["aika"] - timedelta(hours=48)
+    raja7 = tunnit[-1]["aika"] - timedelta(days=7)
+    sade = sum(t["sade"] for t in tunnit if t["aika"] > raja48)
+    t48 = [t["tmax"] for t in tunnit if t["aika"] > raja48 and t["tmax"] is not None]
+    t7 = [t["tmax"] for t in tunnit if t["aika"] > raja7 and t["tmax"] is not None]
+    return {"sade_48h": round(sade, 1), "max_48h": max(t48) if t48 else None,
+            "max_7vrk": max(t7) if t7 else None}
+
+
 def kastepiste(t: float, rh: float) -> float:
     """Magnus-kaava."""
     a, b = 17.62, 243.12

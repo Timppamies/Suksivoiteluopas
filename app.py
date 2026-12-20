@@ -6,9 +6,12 @@ from datetime import datetime, timedelta
 import pandas as pd
 import streamlit as st
 
+from streamlit_js_eval import get_geolocation
+
 import ennuste as fmi
+import fmi_havainnot as ilh
 import wu
-from logiikka import Saa, suosittele
+from logiikka import Saa, suosittele, tiivista_tunnit
 from tuotteet import KAAD_PERUSSETTI, KAAD_RULLAT, NESTELUISTOT, OLETUSVOITEET
 
 st.set_page_config(page_title="Luistosuositus", page_icon="⛷️", layout="centered")
@@ -22,7 +25,8 @@ def salaisuus(avain: str, oletus: str) -> str:
 
 ASEMA = salaisuus("WU_STATION_ID", "IETELSUO12")
 API_KEY = salaisuus("WU_API_KEY", "")
-LATLON = salaisuus("FMI_LATLON", "60.27,24.46")  # Veikkola, Kirkkonummi
+LATLON = salaisuus("FMI_LATLON", "60.27,24.46")  # Veikkola – ennustepiste, jos sijaintia ei ole
+RAJA_KM = 15  # tätä lähempänä käytetään omaa asemaa
 NIMET = {t["id"]: t["nimi"] for t in NESTELUISTOT}
 VKP = ["ma", "ti", "ke", "to", "pe", "la", "su"]
 
@@ -50,6 +54,9 @@ with st.sidebar:
     st.caption("Valinnat tallentuvat osoiteriville – tallenna sivu kirjanmerkiksi.")
     st.divider()
     tila = st.radio("Säätiedot", ["Sääasema + ennuste", "Syötä itse"], horizontal=True)
+    kayta_sijaintia = st.toggle("Käytä sijaintiani", value=True,
+                                help=f"Yli {RAJA_KM} km päässä omasta asemasta käytetään lähintä IL:n asemaa.")
+    pakota_oma = st.checkbox("Käytä silti omaa asemaa", value=False)
 
 
 @st.cache_data(ttl=300, show_spinner="Haetaan sääaseman tietoja…")
@@ -64,12 +71,36 @@ def hae_ennuste(latlon: str):
     return fmi.hae_ennuste(latlon, tunteja=48)
 
 
+@st.cache_data(ttl=900, show_spinner="Etsitään lähintä Ilmatieteen laitoksen asemaa…")
+def hae_il_asema(lat: float, lon: float):
+    lahin = ilh.hae_lahin_asema(lat, lon)
+    if lahin is None:
+        return None
+    hist = ilh.hae_historia(lahin["fmisid"])
+    hist.update({k: lahin[k] for k in ("fmisid", "nimi", "lat", "lon", "km")})
+    return hist
+
+
 def esimerkkidata():
     t0 = datetime.now().replace(minute=0, second=0, microsecond=0)
     tunnit = [{"aika": t0 - timedelta(hours=h), "sade": 0.3 if 10 <= h < 20 else 0.0, "tmax": -2.0}
               for h in range(7 * 24, -1, -1)]
-    nyt = {"aika": "esimerkki", "lampo": -4.2, "kosteus": 88, "kastepiste": None}
+    nyt = {"aika": "esimerkki", "lampo": -4.2, "kosteus": 88, "kastepiste": None, "lat": None, "lon": None}
     return nyt, {"sade_48h": 3.0, "max_48h": -2.0, "max_7vrk": -2.0}, tunnit
+
+
+def hae_sijainti() -> tuple[float, float] | None:
+    """Selaimen sijainti (kysyy luvan). Pyöristetään ~1 km:iin; ei tallenneta minnekään."""
+    if "sijainti" in st.session_state:
+        return st.session_state["sijainti"]
+    tulos = get_geolocation()
+    if tulos and "coords" in tulos:
+        c = tulos["coords"]
+        st.session_state["sijainti"] = (round(c["latitude"], 2), round(c["longitude"], 2))
+        return st.session_state["sijainti"]
+    if tulos and "error" in tulos:
+        st.session_state["sijainti_virhe"] = True
+    return None
 
 
 st.title("⛷️ Luistosuositus")
@@ -85,23 +116,57 @@ if tila == "Sääasema + ennuste":
         except Exception as e:  # noqa: BLE001
             st.error(f"Sääaseman haku epäonnistui: {e}")
             st.stop()
+
+    # --- Lähteen valinta sijainnin perusteella ---
+    lahde = f"Oma asema {ASEMA}"
+    ennustepiste = LATLON
+    sijainti = hae_sijainti() if kayta_sijaintia else None
+    if sijainti:
+        ennustepiste = f"{sijainti[0]:.2f},{sijainti[1]:.2f}"
+        km_oma = (ilh.etaisyys_km(sijainti[0], sijainti[1], nyt["lat"], nyt["lon"])
+                  if nyt.get("lat") is not None else 0.0)
+        lahde = f"Oma asema {ASEMA} · {km_oma:.0f} km"
+        if km_oma > RAJA_KM and not pakota_oma:
+            try:
+                il = hae_il_asema(*sijainti)
+            except Exception as e:  # noqa: BLE001
+                il = None
+                st.info(f"IL:n havaintoja ei saatu ({e}) – käytetään omaa asemaa.")
+            if il:
+                try:
+                    nyt, tunnit = ilh.nykytila_ja_tunnit(il)
+                    hist = tiivista_tunnit(tunnit)
+                    lahde = f"IL:n asema {il['nimi']} · {il['km']:.0f} km (oma asema {km_oma:.0f} km)"
+                    if not il["sarjat"].get("r_1h"):
+                        st.caption("Tällä asemalla ei ole sademittausta – tuoreen lumen arvio on epävarma.")
+                except ValueError as e:
+                    st.info(f"IL:n asemalta ei saatu tietoja ({e}) – käytetään omaa asemaa.")
+            elif il is None:
+                st.info("Läheltä ei löytynyt IL:n asemaa – käytetään omaa asemaa.")
+    elif kayta_sijaintia and st.session_state.get("sijainti_virhe"):
+        st.caption("Sijaintia ei saatu – käytetään omaa asemaa ja Veikkolan ennustetta.")
+    elif kayta_sijaintia:
+        st.caption("Haetaan sijaintia…")
+
     try:
-        ennusterivit = [e for e in hae_ennuste(LATLON) if e["aika"] > datetime.now()]
+        ennusterivit = [e for e in hae_ennuste(ennustepiste) if e["aika"] > datetime.now()]
     except Exception as e:  # noqa: BLE001
         st.info(f"Ennustetta ei saatu ({e}) – näytetään vain nykyhetki.")
 
+    st.markdown(f"📍 **{lahde}**")
     vaihtoehdot = ["Nyt"] + [e["aika"] for e in ennusterivit]
     hetki = st.select_slider(
         "Milloin hiihdät?", options=vaihtoehdot,
-        format_func=lambda v: "Nyt (asema)" if v == "Nyt" else aikateksti(v),
+        format_func=lambda v: "Nyt (havainto)" if v == "Nyt" else aikateksti(v),
     )
     if hetki == "Nyt":
         saa = Saa(lampo=nyt["lampo"], kosteus=nyt["kosteus"], kastepiste=nyt["kastepiste"],
                   sade_48h=hist["sade_48h"], max_48h=hist["max_48h"], max_7vrk=hist["max_7vrk"])
-        st.caption(f"Asema {ASEMA} · havainto {nyt['aika']}")
+        st.caption(f"Havainto {nyt['aika']}")
     else:
         saa = fmi.saa_hetkelle(hetki, tunnit, ennusterivit)
-        st.caption(f"Ilmatieteen laitoksen ennuste · {aikateksti(hetki)} · historia asemalta {ASEMA}")
+        st.caption(f"Ilmatieteen laitoksen ennuste sijaintiisi · {aikateksti(hetki)} · historia havaintoasemalta"
+                   if sijainti else f"Ilmatieteen laitoksen ennuste (Veikkola) · {aikateksti(hetki)}")
 else:
     c1, c2 = st.columns(2)
     lampo = c1.number_input("Ilman lämpötila °C", -30.0, 10.0, -5.0, 0.5)

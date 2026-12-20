@@ -15,8 +15,13 @@ Paikallisesti: `pip install -r requirements.txt && streamlit run app.py`
 - `tuotteet.py` – voiteet, lämpötila-alueet ja rullat. Muokkaa vapaasti.
 - `logiikka.py` – lumen luokittelu ja pisteytys.
 - `wu.py` – Weather Underground -haku.
+- `fmi_havainnot.py` – lähin IL:n havaintoasema ja sen 7 vrk historia (kun ollaan yli 15 km omasta asemasta).
 - `ennuste.py` – Ilmatieteen laitoksen avoin ennuste (ei avainta), yhdistys aseman historiaan.
   Ennustepiste secretissä `FMI_LATLON` (oletus Veikkola 60.27,24.46).
 - `tests/` – `pytest`.
 
 Omat voiteet ja rullat valitaan sivupalkista; valinnat jäävät osoiteriville → kirjanmerkki.
+
+## Sijainti
+Sovellus kysyy selaimelta sijainnin (luvalla). Enintään 15 km omasta asemasta → oma asema, muuten lähin
+IL:n havaintoasema. Ennuste haetaan aina sijaintiin. Sijainti pyöristetään ~1 km:iin eikä sitä tallenneta.

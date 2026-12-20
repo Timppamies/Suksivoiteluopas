@@ -24,6 +24,8 @@ def hae_nykytila(station: str, api_key: str) -> dict:
         "kosteus": obs["humidity"],
         "kastepiste": m.get("dewpt"),
         "sade_tanaan": m.get("precipTotal") or 0.0,
+        "lat": obs.get("lat"),
+        "lon": obs.get("lon"),
     }
 
 
