@@ -20,14 +20,14 @@ def test_uusi_lumi_pakkanen():
     r = s(lampo=-5, kosteus=85, sade_48h=4, max_48h=-3, max_7vrk=-3)
     assert r.lumityyppi == "uusi"
     assert r.voide["id"] == "NF21G"
-    assert r.rulla in ("L0,7", "L0,5")
+    assert r.rulla == "L0,4"
 
 
 def test_kylma_vanha():
     r = s(lampo=-14, kosteus=70, sade_48h=0, max_48h=-10, max_7vrk=-8)
     assert r.lumityyppi == "vanha kuiva"
     assert r.voide["id"] == "NF41"
-    assert r.rulla in ("V0,5", "L0,5")
+    assert r.rulla == "V0,4"
 
 
 def test_keskipakkanen_vanha():
@@ -39,7 +39,7 @@ def test_marka():
     r = s(lampo=2, kosteus=95, sade_48h=5, max_48h=3, max_7vrk=3)
     assert r.lumityyppi.startswith("märkä")
     assert r.voide["id"] == "NF11"
-    assert r.rulla in ("X1,0", "X2,0")
+    assert r.rulla in ("X1,0", "L3,0")
 
 
 def test_jaatynyt():

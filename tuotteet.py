@@ -39,22 +39,23 @@ NESTELUISTOT = [
 ]
 
 # 4KAAD World Cup -rakennetyökalun rullat.
-# 4KAAD kertoo itse vain X-rullien käyttöalueen (märkä uusi/vanha lumi, märkä lumisade, vesisade);
-# muiden rullien sijoittelu perustuu yleisiin rillausperiaatteisiin: hieno ja lineaarinen
-# kylmälle hienojakoiselle lumelle, V-kuvio karkealle/vanhalle lumelle, karkeampi märälle.
+# Setissä viisi rullaa: V-havut 0,4 / 0,8 / 1,0 mm ja suorat 0,4 / 3,0 mm.
+# Numero = urien väli mm. 4KAAD kertoo käyttöalueen itse vain X-rullille (märkä lumi,
+# märkä lumisade, vesisade); muiden sijoittelu perustuu yleisiin rillausperiaatteisiin:
+# hieno ja suora kylmälle hienojakoiselle lumelle, havu karkealle/vanhalle lumelle,
+# karkeampi märälle, 3 mm suora vedelle ja sohjolle.
 KAAD_RULLAT = {
-    "L0,5": "Suora 0,5 mm – kylmä, hienojakoinen uusi lumi",
-    "L0,7": "Suora 0,7 mm – keskilämpötilat, hieno–keskikarkea lumi",
-    "V0,5": "Havu 0,5 mm – kylmä tai viileä vanha, karkea tai tykkilumi",
-    "V0,7": "Havu 0,7 mm – keskilämpötilat, vanha muuntunut tai jäätynyt lumi",
+    "L0,4": "Suora 0,4 mm – uusi hienojakoinen lumi, pakkaskeli",
+    "V0,4": "Havu 0,4 mm – kylmä vanha, karkea tai tykkilumi",
+    "V0,8": "Havu 0,8 mm – pikkupakkanen, vanha muuntunut tai jäätynyt lumi",
     "V1,0": "Havu 1,0 mm – märkä ja karkea vanha lumi",
     "X1,0": "Ristihavu 1,0 mm – märkä uusi tai vanha lumi, märkä lumisade",
+    "L3,0": "Suora 3,0 mm – erittäin märkä, sohjo tai vettä pinnalla",
     "X2,0": "Ristihavu 2,0 mm – erittäin märkä, sohjo tai vesi pinnalla (lisärulla)",
 }
 
-# Oma 4KAAD World Cup -setti: kaksi suoraa ja kolme havua (V0,5, V0,7, V1,0)
-# sekä X1,0-ristihavu. X2,0 on lisärulla.
-KAAD_PERUSSETTI = ["L0,5", "L0,7", "V0,5", "V0,7", "V1,0", "X1,0"]
+# Oma setti (5 rullaa) + X1,0. X2,0 on valittavissa lisärullana.
+KAAD_PERUSSETTI = ["L0,4", "V0,4", "V0,8", "V1,0", "L3,0", "X1,0"]
 
 # Oletuksena valitut voiteet
 OLETUSVOITEET = ["RCX_MUSTA", "RCX_SININEN", "RCX_PINKKI"]

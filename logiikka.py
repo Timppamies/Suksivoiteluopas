@@ -112,24 +112,23 @@ def _pisteet(t: dict, temp: float, tyyppi: str, kost: str) -> float:
 
 
 def valitse_rulla(lumen_t: float, ilma_t: float, tyyppi: str, kost: str, omat_rullat: list[str]) -> tuple[str | None, str]:
-    if tyyppi in ("märkä uusi", "märkä vanha"):
-        if ilma_t >= 3 or (tyyppi == "märkä vanha" and ilma_t >= 2):
-            toive = ["X2,0", "X1,0", "V1,0"]
-        elif tyyppi == "märkä vanha":
-            toive = ["V1,0", "X1,0", "X2,0", "V0,7"]   # karkea märkä lumi → havu
-        else:
-            toive = ["X1,0", "V1,0", "X2,0", "V0,7"]
+    """Valitsee ensimmäisen omista rullista toivejärjestyksestä."""
+    hyvin_marka = ilma_t >= 3 or (tyyppi == "märkä vanha" and ilma_t >= 2)
+    if tyyppi.startswith("märkä") and hyvin_marka:
+        toive = ["L3,0", "X2,0", "X1,0", "V1,0"]
+    elif tyyppi == "märkä vanha":
+        toive = ["V1,0", "X1,0", "L3,0", "V0,8"]       # karkea märkä lumi → havu
+    elif tyyppi == "märkä uusi":
+        toive = ["X1,0", "V1,0", "L3,0", "V0,8"]
     elif tyyppi == "jäätynyt":
-        toive = ["V0,7", "V0,5"] if lumen_t > -8 else ["V0,5", "V0,7"]
+        toive = ["V0,8", "V0,4", "V1,0"] if lumen_t > -8 else ["V0,4", "V0,8"]
     elif tyyppi == "uusi":
-        if lumen_t <= -6:
-            toive = ["L0,5", "L0,7"]
-        elif kost == "kostea" or lumen_t > -2:
-            toive = ["L0,7", "X1,0"]
+        if kost == "kostea" and lumen_t > -3:
+            toive = ["V0,8", "L0,4", "V0,4"]           # kostea uusi lumi nollan tuntumassa
         else:
-            toive = ["L0,7", "L0,5"]
+            toive = ["L0,4", "V0,4"]
     else:  # vanha kuiva
-        toive = ["V0,5", "L0,5"] if lumen_t <= -8 else ["V0,7", "L0,7"]
+        toive = ["V0,4", "L0,4"] if lumen_t <= -8 else ["V0,8", "V0,4", "L0,4"]
     for r in toive:
         if r in omat_rullat:
             return r, KAAD_RULLAT[r]
