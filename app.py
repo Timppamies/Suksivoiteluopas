@@ -10,6 +10,7 @@ from streamlit_js_eval import get_geolocation
 
 import ennuste as fmi
 import fmi_havainnot as ilh
+from paikat import HIIHTOPAIKAT
 import wu
 from logiikka import Saa, suosittele, tiivista_tunnit, valitse_pohja
 from tuotteet import (KAAD_PERUSSETTI, KAAD_RULLAT, NESTELUISTOT, OLETUSPOHJAT, OLETUSVOITEET,
@@ -41,6 +42,9 @@ qp = st.query_params
 oletus_voiteet = qp.get("v", ",".join(OLETUSVOITEET)).split(",")
 oletus_rullat = qp.get("r", " ".join(KAAD_PERUSSETTI)).split(" ")
 oletus_pohjat = qp.get("p", ",".join(OLETUSPOHJAT)).split(",")
+OMA = "Oma sijainti"
+PAIKKAVALINNAT = [OMA] + sorted(HIIHTOPAIKAT, key=str.lower)
+oletus_paikka = qp.get("paikka", OMA)
 
 with st.sidebar:
     st.header("Omat varusteet")
@@ -61,8 +65,16 @@ with st.sidebar:
     st.caption("Valinnat tallentuvat osoiteriville – tallenna sivu kirjanmerkiksi.")
     st.divider()
     tila = st.radio("Säätiedot", ["Sääasema + ennuste", "Syötä itse"], horizontal=True)
-    kayta_sijaintia = st.toggle("Käytä sijaintiani", value=True,
-                                help=f"Yli {RAJA_KM} km päässä omasta asemasta käytetään lähintä IL:n asemaa.")
+    if "paikka_valinta" not in st.session_state:  # osoiterivin paikka vain ensimmäisellä latauksella
+        st.session_state["paikka_valinta"] = oletus_paikka if oletus_paikka in PAIKKAVALINNAT else OMA
+    paikka = st.selectbox("Paikka", PAIKKAVALINNAT, key="paikka_valinta")
+    if paikka == OMA:
+        qp.pop("paikka", None)
+        kayta_sijaintia = st.toggle("Käytä sijaintiani", value=True,
+                                    help=f"Yli {RAJA_KM} km päässä omasta asemasta käytetään lähintä IL:n asemaa.")
+    else:
+        qp["paikka"] = paikka
+        kayta_sijaintia = False
     pakota_oma = st.checkbox("Käytä silti omaa asemaa", value=False)
 
 
@@ -127,7 +139,10 @@ if tila == "Sääasema + ennuste":
     # --- Lähteen valinta sijainnin perusteella ---
     lahde = f"Oma asema {ASEMA}"
     ennustepiste = LATLON
-    sijainti = hae_sijainti() if kayta_sijaintia else None
+    if paikka != OMA:
+        sijainti = HIIHTOPAIKAT[paikka]
+    else:
+        sijainti = hae_sijainti() if kayta_sijaintia else None
     if sijainti:
         ennustepiste = f"{sijainti[0]:.2f},{sijainti[1]:.2f}"
         km_oma = (ilh.etaisyys_km(sijainti[0], sijainti[1], nyt["lat"], nyt["lon"])
@@ -139,6 +154,8 @@ if tila == "Sääasema + ennuste":
             except Exception as e:  # noqa: BLE001
                 il = None
                 st.info(f"IL:n havaintoja ei saatu ({e}) – käytetään omaa asemaa.")
+            if il and il["km"] >= km_oma:
+                il = False  # oma asema on lähempänä kuin yksikään IL:n asema
             if il:
                 try:
                     nyt, tunnit = ilh.nykytila_ja_tunnit(il)
@@ -160,7 +177,7 @@ if tila == "Sääasema + ennuste":
     except Exception as e:  # noqa: BLE001
         st.info(f"Ennustetta ei saatu ({e}) – näytetään vain nykyhetki.")
 
-    st.markdown(f"📍 **{lahde}**")
+    st.markdown(f"📍 **{paikka} → {lahde}**" if paikka != OMA else f"📍 **{lahde}**")
     vaihtoehdot = ["Nyt"] + [e["aika"] for e in ennusterivit]
     hetki = st.select_slider(
         "Milloin hiihdät?", options=vaihtoehdot,
@@ -172,7 +189,7 @@ if tila == "Sääasema + ennuste":
         st.caption(f"Havainto {nyt['aika']}")
     else:
         saa = fmi.saa_hetkelle(hetki, tunnit, ennusterivit)
-        st.caption(f"Ilmatieteen laitoksen ennuste sijaintiisi · {aikateksti(hetki)} · historia havaintoasemalta"
+        st.caption(f"Ilmatieteen laitoksen ennuste ({paikka if paikka != OMA else 'sijaintisi'}) · {aikateksti(hetki)} · historia havaintoasemalta"
                    if sijainti else f"Ilmatieteen laitoksen ennuste (Veikkola) · {aikateksti(hetki)}")
 else:
     c1, c2 = st.columns(2)

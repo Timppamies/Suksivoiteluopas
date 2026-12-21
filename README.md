@@ -25,3 +25,7 @@ Omat voiteet ja rullat valitaan sivupalkista; valinnat jäävät osoiteriville �
 ## Sijainti
 Sovellus kysyy selaimelta sijainnin (luvalla). Enintään 15 km omasta asemasta → oma asema, muuten lähin
 IL:n havaintoasema. Ennuste haetaan aina sijaintiin. Sijainti pyöristetään ~1 km:iin eikä sitä tallenneta.
+
+## Paikka
+Sivupalkin Paikka-valikosta voi valita hiihtopaikan (`paikat.py`) oman sijainnin sijaan; logiikka on sama
+(oma asema ≤ 15 km, muuten lähin IL:n asema; ennuste paikan kohdalle). Valinta jää osoiteriville (`?paikka=`).
