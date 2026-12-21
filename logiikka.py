@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
-from tuotteet import KAAD_RULLAT, NESTELUISTOT, POHJAVOITEET
+from tuotteet import KAAD_RULLAT, NESTELUISTOT, POHJA_LAJI
 
 
 @dataclass
@@ -193,20 +193,23 @@ def suosittele(s: Saa, omat_voiteet: list[str], omat_rullat: list[str]) -> Suosi
     )
 
 
-def valitse_pohja(lammot: list[float], tyyppi_nyt: str, omat: list[str]) -> tuple[str, str] | None:
+def valitse_pohja(lammot: list[float], tyyppi_nyt: str, omat: list[str]) -> tuple[list[str], str] | None:
     """Pohjavoide seuraaville päiville: lammot = ennusteen tuntilämpötilat (48 h).
-    Pääosin pakkasta alle -5 °C tai kuluttava lumi → Hard Black, muuten White."""
+    Pääosin pakkasta alle -5 °C tai kuluttava lumi → Hard Black, muuten White.
+    Palauttaa valitun lajin omat tuotteet (kuumavoide ja/tai neste) ja perustelun."""
     if not omat or not lammot:
         return None
     jarj = sorted(lammot)
     mediaani = jarj[len(jarj) // 2]
     vali = f"seuraavat 48 h {min(lammot):+.0f}…{max(lammot):+.0f} °C"
     if mediaani <= -5 or (tyyppi_nyt == "jäätynyt" and max(lammot) < 0):
-        toive, syy = ["SISU_HB", "SISU_W"], f"{vali} – kylmä tai kuluttava lumi"
+        toive, syy = ["HB", "W"], f"{vali} – kylmä tai kuluttava lumi"
     else:
-        toive, syy = ["SISU_W", "SISU_HB"], f"{vali} – nollakeli tai vaihteleva"
-    for p in toive:
-        if p in omat:
-            huom = "" if p == toive[0] else f" (parempi olisi {POHJAVOITEET[toive[0]]})"
-            return p, syy + huom
+        toive, syy = ["W", "HB"], f"{vali} – nollakeli tai vaihteleva"
+    nimet = {"HB": "SISU Hard Black", "W": "SISU White"}
+    for laji in toive:
+        tuotteet = [p for p in omat if POHJA_LAJI.get(p) == laji]
+        if tuotteet:
+            huom = "" if laji == toive[0] else f" (parempi olisi {nimet[toive[0]]})"
+            return tuotteet, syy + huom
     return None

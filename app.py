@@ -14,7 +14,7 @@ from paikat import HIIHTOPAIKAT
 import wu
 from logiikka import Saa, suosittele, tiivista_tunnit, valitse_pohja
 from tuotteet import (KAAD_PERUSSETTI, KAAD_RULLAT, NESTELUISTOT, OLETUSPOHJAT, OLETUSVOITEET,
-                      POHJAVOITEET)
+                      POHJA_NESTEET, POHJAVOITEET)
 
 st.set_page_config(page_title="Luistosuositus", page_icon="⛷️", layout="centered")
 
@@ -56,7 +56,7 @@ with st.sidebar:
         "4KAAD-rullat", options=list(KAAD_RULLAT), default=[r for r in oletus_rullat if r in KAAD_RULLAT],
     )
     pohjat = st.multiselect(
-        "Pohjavoiteet (kuumavoide)", options=list(POHJAVOITEET),
+        "Pohjavoiteet (SISU)", options=list(POHJAVOITEET),
         default=[p for p in oletus_pohjat if p in POHJAVOITEET], format_func=lambda i: POHJAVOITEET[i],
     )
     qp["v"] = ",".join(voiteet)
@@ -214,8 +214,14 @@ pohjan_lammot = [e["lampo"] for e in ennusterivit] if ennusterivit else [saa.lam
 pohja = valitse_pohja(pohjan_lammot, s.lumityyppi, pohjat)
 if pohja:
     st.subheader("Pohja")
-    st.success(f"**{POHJAVOITEET[pohja[0]]}**")
-    st.caption(pohja[1][:1].upper() + pohja[1][1:] + ". Silitetään harvemmin – usealle hiihtokerralle.")
+    st.success("  \n".join(f"**{POHJAVOITEET[p]}**" for p in pohja[0]))
+    if len(pohja[0]) > 1:
+        tapa = "Kuumavoide silittäen (kestävin) tai neste nopeasti ilman silitystä."
+    elif pohja[0][0] in POHJA_NESTEET:
+        tapa = "Neste: levitä, anna kuivua ja harjaa – ei silitystä."
+    else:
+        tapa = "Kuumavoide: silitä, anna jäähtyä, kaavi ja harjaa."
+    st.caption(pohja[1][:1].upper() + pohja[1][1:] + f". {tapa} Tehdään harvemmin – usealle hiihtokerralle.")
 
 st.subheader("Luisto")
 if s.voide:
@@ -259,7 +265,8 @@ if ennusterivit:
 
 with st.expander("Työjärjestys"):
     st.markdown(
-        "**Pohja (harvemmin):** silitä SISU-pohja, anna jäähtyä, kaavi ja harjaa (teräs/pronssi → nylon).\n\n"
+        "**Pohja (harvemmin):** SISU-kuumavoide silittäen, jäähtyminen, kaavinta ja harjaus (teräs/pronssi → nylon) – "
+        "tai SISU-neste: levitys, kuivuminen ja harjaus.\n\n"
         "**Ennen hiihtoa:**\n\n"
         "1. Puhdista luistopinta tarvittaessa (Rex Glide Cleaner) ja anna kuivua.\n"
         "2. Levitä nesteluisto ohueksi kerrokseksi, anna kuivua huoneenlämmössä (n. 10–15 min).\n"
