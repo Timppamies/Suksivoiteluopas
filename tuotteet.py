@@ -19,6 +19,10 @@ NESTELUISTOT = [
     {"id": "RCX_MUSTA", "nimi": "Rex RCX Musta (uusi lumi)", "min": -10, "max": 5, "sarja": "RCX", "tags": ["uusi"]},
     {"id": "RCX_SININEN", "nimi": "Rex RCX Sininen", "min": -12, "max": -2, "sarja": "RCX", "tags": []},
     {"id": "RCX_PINKKI", "nimi": "Rex RCX Pinkki UHW", "min": -20, "max": 2, "sarja": "RCX", "tags": ["karkea", "kulutus"]},
+    # --- Vauhti ---
+    # HF LDR: fluoripitoinen pitkän matkan neste, laaja alue, vanha/tykkilumi.
+    # Kaupan sivulla ristiriitaiset tiedot (-5…-20 / +5…-20) – käytetään +5…-20.
+    {"id": "VAUHTI_HF_LDR", "nimi": "Vauhti HF LDR", "min": -20, "max": 5, "sarja": "Vauhti", "tags": ["karkea", "kulutus"]},
     # --- NF-sarja (fluoriton kilpasarja) ---
     {"id": "NF11", "nimi": "Rex NF11 Keltainen", "min": -2, "max": 10, "sarja": "NF", "tags": ["kostea"]},
     {"id": "NF21", "nimi": "Rex NF21 Sininen", "min": -12, "max": -2, "sarja": "NF", "tags": []},

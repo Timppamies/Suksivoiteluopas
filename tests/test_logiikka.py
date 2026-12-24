@@ -149,3 +149,13 @@ def test_pohja():
     p = valitse_pohja([-8, -10], "uusi", ["SISU_W_N"])
     assert p[0] == ["SISU_W_N"] and "parempi olisi SISU Hard Black" in p[1]
     assert valitse_pohja([-5], "uusi", []) is None
+
+
+def test_vauhti_hf_ldr():
+    omat = RCX + ["VAUHTI_HF_LDR"]
+    # lämmin märkä vanha lumi: RCX Pinkki (max +2) jää alueen reunalle → LDR
+    x = suosittele(Saa(lampo=3.5, kosteus=95, max_48h=4, max_7vrk=5), omat, KAAD_PERUSSETTI)
+    assert x.voide["id"] == "VAUHTI_HF_LDR"
+    # pakkasella uusi lumi → edelleen RCX Musta
+    y = suosittele(Saa(lampo=-5, kosteus=85, sade_48h=4, max_48h=-3, max_7vrk=-3), omat, KAAD_PERUSSETTI)
+    assert y.voide["id"] == "RCX_MUSTA"
