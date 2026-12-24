@@ -151,11 +151,11 @@ def test_pohja():
     assert valitse_pohja([-5], "uusi", []) is None
 
 
-def test_vauhti_hf_ldr():
-    omat = RCX + ["VAUHTI_HF_LDR"]
+def test_vauhti_uf_ldr():
+    omat = RCX + ["VAUHTI_UF_LDR"]
     # lämmin märkä vanha lumi: RCX Pinkki (max +2) jää alueen reunalle → LDR
     x = suosittele(Saa(lampo=3.5, kosteus=95, max_48h=4, max_7vrk=5), omat, KAAD_PERUSSETTI)
-    assert x.voide["id"] == "VAUHTI_HF_LDR"
+    assert x.voide["id"] == "VAUHTI_UF_LDR"
     # pakkasella uusi lumi → edelleen RCX Musta
     y = suosittele(Saa(lampo=-5, kosteus=85, sade_48h=4, max_48h=-3, max_7vrk=-3), omat, KAAD_PERUSSETTI)
     assert y.voide["id"] == "RCX_MUSTA"
